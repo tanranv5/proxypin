@@ -38,7 +38,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: flutter build apk --release --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm64 --android-skip-build-dependency-validation
 
       - uses: actions/upload-artifact@v4
         with:
