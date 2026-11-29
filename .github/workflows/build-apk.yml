@@ -26,22 +26,19 @@ jobs:
 
       - name: Test signing key
         run: |
-          keytool -genkeypair -v -keystore android/app/keystore.jks \
-            -storepass android -keypass android \
-            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          cat > android/key.properties <<EOF
-          storePassword=android
-          keyPassword=android
-          keyAlias=androiddebugkey
-          storeFile=keystore.jks
-          EOF
+          keytool -genkeypair -keystore android/app/keystore.jks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=androiddebugkey\nstoreFile=keystore.jks\n' > android/key.properties
 
-      - name: Build APK
-        run: flutter build apk --release --target-platform android-arm64
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Build debug APK
+        run: flutter build apk --debug
 
       - uses: actions/upload-artifact@v4
         with:
-          name: proxypin-debug-signed-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: proxypin-apks
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
